@@ -1,73 +1,135 @@
-const STORAGE_KEY = "eventflow-crm-data-v1";
-const AUTH_KEY = "eventflow-crm-auth-v1";
+const STORAGE_KEY = "eventflow-crm-data-v2";
+const AUTH_KEY = "eventflow-crm-auth-v2";
 
-const leadStatuses = ["New", "Contacted", "Quoted", "Won", "Lost"];
+const leadStatuses = ["New", "Contacted", "Requirement Collected", "Quotation Sent", "Negotiation", "Won", "Lost"];
+const followupStatuses = ["Pending", "Done", "Missed"];
 const eventStatuses = ["Planning", "Confirmed", "Completed"];
 const taskStatuses = ["Pending", "In Progress", "Completed", "Overdue"];
 const paymentStatuses = ["Paid", "Unpaid", "Partial"];
+const quoteStatuses = ["Draft", "Sent", "Accepted", "Rejected"];
+
+function uid() {
+  return window.crypto?.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
 
 const seedData = {
   leads: [
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Priya Mehra",
       phone: "9876543210",
+      email: "priya@example.com",
       eventType: "Wedding",
       eventDate: "2026-12-14",
       city: "Delhi",
       budget: 850000,
       guests: 350,
       source: "Instagram",
-      status: "Quoted",
+      assignedTo: "Aman",
+      status: "Quotation Sent",
       followUp: "2026-07-02",
-      notes: "Royal pastel theme, wants quotation with decor + photography."
+      notes: "Royal pastel theme. Wants decor, photography, anchor, and bridal entry options."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Rohan Arora",
       phone: "9811122233",
+      email: "rohan@example.com",
       eventType: "Birthday",
       eventDate: "2026-07-21",
       city: "Noida",
       budget: 75000,
       guests: 80,
       source: "Referral",
+      assignedTo: "Ritika",
       status: "Contacted",
       followUp: "2026-07-01",
-      notes: "Rooftop birthday with DJ and lights."
+      notes: "Rooftop birthday with DJ, lights, snacks, and basic decor."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Apex Finserv",
       phone: "9999988888",
+      email: "events@apexfinserv.in",
       eventType: "Corporate Event",
       eventDate: "2026-08-05",
       city: "Gurugram",
       budget: 420000,
       guests: 180,
       source: "Website",
-      status: "New",
+      assignedTo: "Kabir",
+      status: "Requirement Collected",
       followUp: "2026-06-30",
-      notes: "Annual townhall, stage, AV, anchor, lunch."
+      notes: "Annual townhall. Stage, LED wall, AV, anchor, branding, lunch."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Kunal & Aditi",
       phone: "9898989898",
+      email: "kunaladiti@example.com",
       eventType: "Engagement",
       eventDate: "2026-10-19",
       city: "Ghaziabad",
       budget: 250000,
       guests: 160,
       source: "Justdial",
+      assignedTo: "Aman",
       status: "Won",
       followUp: "2026-07-04",
-      notes: "Advance received. Convert to event planning timeline."
+      notes: "Advance received. Convert to full planning timeline."
+    },
+    {
+      id: uid(),
+      clientName: "Delhi Heights School",
+      phone: "9871203333",
+      email: "admin@delhiheights.edu",
+      eventType: "School Event",
+      eventDate: "2026-09-12",
+      city: "Delhi",
+      budget: 180000,
+      guests: 500,
+      source: "Walk-in",
+      assignedTo: "Ritika",
+      status: "Negotiation",
+      followUp: "2026-07-03",
+      notes: "Annual function. Needs stage, sound, LED, seating, and backstage support."
+    }
+  ],
+  followups: [
+    {
+      id: uid(),
+      leadName: "Apex Finserv",
+      phone: "9999988888",
+      date: "2026-06-30",
+      time: "16:30",
+      assignedTo: "Kabir",
+      status: "Pending",
+      notes: "Confirm final guest count and whether lunch is required."
+    },
+    {
+      id: uid(),
+      leadName: "Priya Mehra",
+      phone: "9876543210",
+      date: "2026-07-02",
+      time: "17:00",
+      assignedTo: "Aman",
+      status: "Pending",
+      notes: "Explain quotation packages and collect venue photos."
+    },
+    {
+      id: uid(),
+      leadName: "Rohan Arora",
+      phone: "9811122233",
+      date: "2026-07-01",
+      time: "12:00",
+      assignedTo: "Ritika",
+      status: "Done",
+      notes: "Client wants a revised DJ + decor package."
     }
   ],
   events: [
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       name: "Kunal & Aditi Engagement",
       clientName: "Kunal & Aditi",
       eventType: "Engagement",
@@ -80,7 +142,7 @@ const seedData = {
       status: "Confirmed"
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       name: "Apex Annual Townhall",
       clientName: "Apex Finserv",
       eventType: "Corporate Event",
@@ -91,11 +153,24 @@ const seedData = {
       guests: 180,
       manager: "Ritika",
       status: "Planning"
+    },
+    {
+      id: uid(),
+      name: "Delhi Heights Annual Function",
+      clientName: "Delhi Heights School",
+      eventType: "School Event",
+      date: "2026-09-12",
+      venue: "School Auditorium",
+      city: "Delhi",
+      budget: 180000,
+      guests: 500,
+      manager: "Kabir",
+      status: "Planning"
     }
   ],
   tasks: [
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       title: "Finalize floral decor theme",
       eventName: "Kunal & Aditi Engagement",
       assignedTo: "Aman",
@@ -105,7 +180,7 @@ const seedData = {
       notes: "Share two moodboards with client."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       title: "Book AV team",
       eventName: "Apex Annual Townhall",
       assignedTo: "Ritika",
@@ -113,43 +188,107 @@ const seedData = {
       priority: "Medium",
       status: "Pending",
       notes: "Need mic, projector, LED wall quote."
+    },
+    {
+      id: uid(),
+      title: "Confirm school stage layout",
+      eventName: "Delhi Heights Annual Function",
+      assignedTo: "Kabir",
+      dueDate: "2026-07-08",
+      priority: "Medium",
+      status: "Pending",
+      notes: "Collect stage dimensions and backstage entry points."
+    },
+    {
+      id: uid(),
+      title: "Send engagement invite design",
+      eventName: "Kunal & Aditi Engagement",
+      assignedTo: "Aman",
+      dueDate: "2026-07-05",
+      priority: "Low",
+      status: "Completed",
+      notes: "Client approved gold-white theme."
     }
   ],
   vendors: [
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       name: "BloomCraft Decor",
       category: "Decorator",
       phone: "9810001111",
       city: "Delhi",
       rate: "₹1.5L onwards",
       rating: "4.7",
-      notes: "Good for weddings and engagements."
+      notes: "Best for weddings and engagement stages. Payment: 40% advance."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       name: "LensMagic Studios",
       category: "Photography",
       phone: "9822223333",
       city: "Noida",
       rate: "₹80K onwards",
       rating: "4.5",
-      notes: "Strong candid team."
+      notes: "Strong candid team. Reliable delivery."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       name: "Royal Rasoi",
       category: "Catering",
       phone: "9833334444",
       city: "Gurugram",
       rate: "₹1,200/plate",
       rating: "4.6",
-      notes: "Reliable for corporate events."
+      notes: "Reliable for corporate and premium family events."
+    },
+    {
+      id: uid(),
+      name: "SonicWave AV",
+      category: "Lights & Sound",
+      phone: "9818181818",
+      city: "Delhi NCR",
+      rate: "₹45K onwards",
+      rating: "4.4",
+      notes: "Good LED wall and conference AV setup."
+    }
+  ],
+  quotations: [
+    {
+      id: uid(),
+      quoteNo: "EF-2026-001",
+      clientName: "Priya Mehra",
+      eventName: "Priya Mehra Wedding",
+      date: "2026-06-29",
+      validTill: "2026-07-06",
+      status: "Sent",
+      items: [
+        { name: "Premium wedding decoration", amount: 150000 },
+        { name: "Photography + candid team", amount: 80000 },
+        { name: "Sound, lights and entry setup", amount: 50000 },
+        { name: "Event management fee", amount: 70000 }
+      ],
+      notes: "Package excludes venue rent and catering."
+    },
+    {
+      id: uid(),
+      quoteNo: "EF-2026-002",
+      clientName: "Apex Finserv",
+      eventName: "Apex Annual Townhall",
+      date: "2026-06-30",
+      validTill: "2026-07-08",
+      status: "Draft",
+      items: [
+        { name: "Stage and branding setup", amount: 90000 },
+        { name: "AV and LED wall", amount: 140000 },
+        { name: "Anchor + event crew", amount: 55000 },
+        { name: "Management fee", amount: 45000 }
+      ],
+      notes: "Add catering after final guest count."
     }
   ],
   payments: [
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Kunal & Aditi",
       eventName: "Kunal & Aditi Engagement",
       type: "Client Advance",
@@ -160,7 +299,7 @@ const seedData = {
       notes: "Advance received."
     },
     {
-      id: crypto.randomUUID(),
+      id: uid(),
       clientName: "Apex Finserv",
       eventName: "Apex Annual Townhall",
       type: "Client Balance",
@@ -169,6 +308,17 @@ const seedData = {
       dueDate: "2026-07-15",
       status: "Unpaid",
       notes: "Collect after PO confirmation."
+    },
+    {
+      id: uid(),
+      clientName: "EventFlow Internal",
+      eventName: "Kunal & Aditi Engagement",
+      type: "Vendor Payment",
+      amount: 55000,
+      mode: "Bank Transfer",
+      dueDate: "2026-07-04",
+      status: "Partial",
+      notes: "Decorator advance pending."
     }
   ]
 };
@@ -176,7 +326,6 @@ const seedData = {
 const state = {
   data: loadData(),
   currentView: "dashboard",
-  leadQuery: "",
   leadStatusFilter: "All",
   globalQuery: "",
   modalType: null
@@ -185,9 +334,11 @@ const state = {
 const views = {
   dashboard: document.getElementById("dashboardView"),
   leads: document.getElementById("leadsView"),
+  followups: document.getElementById("followupsView"),
   events: document.getElementById("eventsView"),
   tasks: document.getElementById("tasksView"),
   vendors: document.getElementById("vendorsView"),
+  quotations: document.getElementById("quotationsView"),
   payments: document.getElementById("paymentsView"),
   reports: document.getElementById("reportsView"),
   settings: document.getElementById("settingsView")
@@ -196,27 +347,52 @@ const views = {
 const pageMeta = {
   dashboard: ["Overview", "Dashboard"],
   leads: ["Sales pipeline", "Leads"],
+  followups: ["Reminder engine", "Follow-ups"],
   events: ["Planning board", "Events"],
   tasks: ["Execution", "Tasks"],
   vendors: ["Partner network", "Vendors"],
+  quotations: ["Proposal desk", "Quotations"],
   payments: ["Finance", "Payments"],
   reports: ["Insights", "Reports"],
   settings: ["Prototype", "Settings"]
 };
 
+function clone(value) {
+  if (window.structuredClone) return structuredClone(value);
+  return JSON.parse(JSON.stringify(value));
+}
+
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return structuredClone(seedData);
+  if (!saved) return clone(seedData);
 
   try {
-    return JSON.parse(saved);
+    const parsed = JSON.parse(saved);
+    return {
+      leads: parsed.leads || [],
+      followups: parsed.followups || [],
+      events: parsed.events || [],
+      tasks: parsed.tasks || [],
+      vendors: parsed.vendors || [],
+      quotations: parsed.quotations || [],
+      payments: parsed.payments || []
+    };
   } catch {
-    return structuredClone(seedData);
+    return clone(seedData);
   }
 }
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 function formatCurrency(value) {
@@ -233,18 +409,84 @@ function formatDate(value) {
     day: "2-digit",
     month: "short",
     year: "numeric"
-  }).format(new Date(value));
+  }).format(new Date(`${value}T00:00:00`));
+}
+
+function formatTime(value) {
+  if (!value) return "—";
+  const [hour = "00", minute = "00"] = String(value).split(":");
+  const date = new Date();
+  date.setHours(Number(hour), Number(minute), 0, 0);
+  return new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(date);
 }
 
 function slug(value) {
-  return String(value || "").toLowerCase().replace(/\s+/g, "-");
+  return String(value || "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function searchableText(item, keys) {
+  return keys.map((key) => item[key]).join(" ").toLowerCase();
+}
+
+function matchesGlobal(item, keys) {
+  if (!state.globalQuery) return true;
+  return searchableText(item, keys).includes(state.globalQuery);
+}
+
+function filteredCollection(collection, keys) {
+  return collection.filter((item) => matchesGlobal(item, keys));
+}
+
+function countBy(items, key) {
+  return items.reduce((acc, item) => {
+    const value = item[key] || "Unknown";
+    acc[value] = (acc[value] || 0) + 1;
+    return acc;
+  }, {});
+}
+
+function sum(items, key) {
+  return items.reduce((total, item) => total + Number(item[key] || 0), 0);
+}
+
+function quoteTotal(quote) {
+  return (quote.items || []).reduce((total, item) => total + Number(item.amount || 0), 0);
+}
+
+function daysFromToday(value) {
+  if (!value) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const date = new Date(`${value}T00:00:00`);
+  return Math.round((date - today) / 86400000);
+}
+
+function dueLabel(value) {
+  const diff = daysFromToday(value);
+  if (diff === null) return "No date";
+  if (diff < 0) return `${Math.abs(diff)} day${Math.abs(diff) === 1 ? "" : "s"} overdue`;
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return `In ${diff} days`;
+}
+
+function whatsappLink(phone, name = "") {
+  const digits = String(phone || "").replace(/\D/g, "");
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
+  const message = encodeURIComponent(`Hi ${name || "there"}, this is regarding your event inquiry with EventFlow.`);
+  return normalized ? `https://wa.me/${normalized}?text=${message}` : "#";
 }
 
 function toast(message) {
   const el = document.getElementById("toast");
   el.textContent = message;
   el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 2200);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.add("hidden"), 2300);
 }
 
 function init() {
@@ -268,8 +510,9 @@ function bindAuth() {
   });
 
   document.getElementById("demoLogin").addEventListener("click", () => {
-    localStorage.setItem(AUTH_KEY, JSON.stringify({ email: "admin@eventflow.in", loggedInAt: new Date().toISOString() }));
-    showApp("admin@eventflow.in");
+    const email = "admin@eventflow.in";
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ email, loggedInAt: new Date().toISOString() }));
+    showApp(email);
   });
 
   document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -311,9 +554,10 @@ function setView(view) {
     element.classList.toggle("active-view", key === view);
   });
 
-  const [eyebrow, title] = pageMeta[view];
+  const [eyebrow, title] = pageMeta[view] || pageMeta.dashboard;
   document.getElementById("sectionEyebrow").textContent = eyebrow;
   document.getElementById("pageTitle").textContent = title;
+  renderAll();
 }
 
 function bindModal() {
@@ -348,30 +592,34 @@ function openModal(type) {
 function createField(field) {
   const full = field.full ? " full" : "";
   const required = field.required ? "required" : "";
-  const placeholder = field.placeholder ? `placeholder="${field.placeholder}"` : "";
-  const value = field.value ? `value="${field.value}"` : "";
+  const placeholder = field.placeholder ? `placeholder="${escapeHTML(field.placeholder)}"` : "";
+  const value = field.value ? `value="${escapeHTML(field.value)}"` : "";
+  const help = field.help ? `<span class="table-subtitle">${escapeHTML(field.help)}</span>` : "";
 
   if (field.type === "select") {
     return `
-      <label class="${full}">${field.label}
-        <select name="${field.name}" ${required}>
-          ${field.options.map((option) => `<option value="${option}">${option}</option>`).join("")}
+      <label class="${full}">${escapeHTML(field.label)}
+        <select name="${escapeHTML(field.name)}" ${required}>
+          ${field.options.map((option) => `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`).join("")}
         </select>
+        ${help}
       </label>
     `;
   }
 
   if (field.type === "textarea") {
     return `
-      <label class="${full}">${field.label}
-        <textarea name="${field.name}" ${placeholder}></textarea>
+      <label class="${full}">${escapeHTML(field.label)}
+        <textarea name="${escapeHTML(field.name)}" ${placeholder}>${field.defaultText ? escapeHTML(field.defaultText) : ""}</textarea>
+        ${help}
       </label>
     `;
   }
 
   return `
-    <label class="${full}">${field.label}
-      <input type="${field.type}" name="${field.name}" ${required} ${placeholder} ${value} />
+    <label class="${full}">${escapeHTML(field.label)}
+      <input type="${escapeHTML(field.type)}" name="${escapeHTML(field.name)}" ${required} ${placeholder} ${value} />
+      ${help}
     </label>
   `;
 }
@@ -384,17 +632,32 @@ function getFormSchema(type) {
       eyebrow: "Sales",
       title: "Add New Lead",
       fields: [
-        { label: "Client name", name: "clientName", type: "text", placeholder: "Priya Mehra", required: true },
+        { label: "Client name", name: "clientName", type: "text", placeholder: "Rahul Sharma", required: true },
         { label: "Phone", name: "phone", type: "tel", placeholder: "9876543210", required: true },
-        { label: "Event type", name: "eventType", type: "select", options: ["Wedding", "Birthday", "Corporate Event", "Engagement", "College Fest", "Product Launch", "Other"] },
+        { label: "Email", name: "email", type: "email", placeholder: "client@example.com" },
+        { label: "Event type", name: "eventType", type: "select", options: ["Wedding", "Birthday", "Corporate Event", "Engagement", "School Event", "College Fest", "Product Launch", "Other"] },
         { label: "Event date", name: "eventDate", type: "date", value: today },
         { label: "City", name: "city", type: "text", placeholder: "Delhi" },
         { label: "Budget", name: "budget", type: "number", placeholder: "500000" },
         { label: "Guests", name: "guests", type: "number", placeholder: "250" },
-        { label: "Source", name: "source", type: "select", options: ["Instagram", "Website", "Referral", "Justdial", "Walk-in", "WhatsApp", "Other"] },
+        { label: "Source", name: "source", type: "select", options: ["Instagram", "Website", "Referral", "Justdial", "Walk-in", "WhatsApp", "Google", "Other"] },
+        { label: "Assigned to", name: "assignedTo", type: "text", placeholder: "Aman" },
         { label: "Status", name: "status", type: "select", options: leadStatuses },
         { label: "Follow-up date", name: "followUp", type: "date", value: today },
         { label: "Notes", name: "notes", type: "textarea", placeholder: "Client requirements, theme, services needed...", full: true }
+      ]
+    },
+    followup: {
+      eyebrow: "Reminder",
+      title: "Add Follow-up",
+      fields: [
+        { label: "Lead / Client name", name: "leadName", type: "text", placeholder: "Priya Mehra", required: true },
+        { label: "Phone", name: "phone", type: "tel", placeholder: "9876543210" },
+        { label: "Date", name: "date", type: "date", value: today, required: true },
+        { label: "Time", name: "time", type: "time", value: "17:00" },
+        { label: "Assigned to", name: "assignedTo", type: "text", placeholder: "Aman" },
+        { label: "Status", name: "status", type: "select", options: followupStatuses },
+        { label: "Notes", name: "notes", type: "textarea", placeholder: "What should the sales person ask or confirm?", full: true }
       ]
     },
     event: {
@@ -403,7 +666,7 @@ function getFormSchema(type) {
       fields: [
         { label: "Event name", name: "name", type: "text", placeholder: "Sharma Wedding", required: true },
         { label: "Client name", name: "clientName", type: "text", placeholder: "Rahul Sharma", required: true },
-        { label: "Event type", name: "eventType", type: "select", options: ["Wedding", "Birthday", "Corporate Event", "Engagement", "College Fest", "Other"] },
+        { label: "Event type", name: "eventType", type: "select", options: ["Wedding", "Birthday", "Corporate Event", "Engagement", "School Event", "College Fest", "Other"] },
         { label: "Date", name: "date", type: "date", value: today },
         { label: "Venue", name: "venue", type: "text", placeholder: "The Leela Palace" },
         { label: "City", name: "city", type: "text", placeholder: "Delhi" },
@@ -431,12 +694,33 @@ function getFormSchema(type) {
       title: "Add Vendor",
       fields: [
         { label: "Vendor name", name: "name", type: "text", placeholder: "BloomCraft Decor", required: true },
-        { label: "Category", name: "category", type: "select", options: ["Decorator", "Catering", "Photography", "DJ", "Anchor", "Venue", "Makeup", "Lights & Sound", "Other"] },
+        { label: "Category", name: "category", type: "select", options: ["Decorator", "Catering", "Photography", "DJ", "Anchor", "Venue", "Makeup", "Lights & Sound", "Florist", "Other"] },
         { label: "Phone", name: "phone", type: "tel", placeholder: "9810001111" },
         { label: "City", name: "city", type: "text", placeholder: "Delhi" },
         { label: "Rate", name: "rate", type: "text", placeholder: "₹1L onwards" },
         { label: "Rating", name: "rating", type: "number", placeholder: "4.5" },
         { label: "Notes", name: "notes", type: "textarea", placeholder: "Payment terms, quality, past work...", full: true }
+      ]
+    },
+    quotation: {
+      eyebrow: "Proposal",
+      title: "Create Quotation",
+      fields: [
+        { label: "Quote number", name: "quoteNo", type: "text", placeholder: "EF-2026-003", value: `EF-${new Date().getFullYear()}-${String(state.data.quotations.length + 1).padStart(3, "0")}` },
+        { label: "Client name", name: "clientName", type: "text", placeholder: "Rahul Sharma", required: true },
+        { label: "Event name", name: "eventName", type: "text", placeholder: "Sharma Wedding" },
+        { label: "Date", name: "date", type: "date", value: today },
+        { label: "Valid till", name: "validTill", type: "date", value: today },
+        { label: "Status", name: "status", type: "select", options: quoteStatuses },
+        {
+          label: "Line items",
+          name: "lineItems",
+          type: "textarea",
+          full: true,
+          defaultText: "Decoration | 150000\nCatering | 300000\nPhotography | 80000\nManagement Fee | 70000",
+          help: "Write one item per line in this format: Item name | amount"
+        },
+        { label: "Notes", name: "notes", type: "textarea", placeholder: "Terms, exclusions, package details...", full: true }
       ]
     },
     payment: {
@@ -458,29 +742,69 @@ function getFormSchema(type) {
   return schemas[type];
 }
 
+function parseQuoteItems(text) {
+  const items = String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, amount] = line.split("|").map((value) => value.trim());
+      return { name: name || "Custom item", amount: Number(String(amount || "0").replace(/[^0-9.-]/g, "")) || 0 };
+    });
+
+  return items.length ? items : [{ name: "Event management fee", amount: 0 }];
+}
+
 function saveModalPayload(payload) {
-  const id = crypto.randomUUID();
+  const id = uid();
   const type = state.modalType;
 
   if (type === "lead") {
     state.data.leads.unshift({ id, ...payload, budget: Number(payload.budget || 0), guests: Number(payload.guests || 0) });
-    toast("Lead added");
+    if (payload.followUp) {
+      state.data.followups.unshift({
+        id: uid(),
+        leadName: payload.clientName,
+        phone: payload.phone,
+        date: payload.followUp,
+        time: "17:00",
+        assignedTo: payload.assignedTo,
+        status: "Pending",
+        notes: `Follow up for ${payload.eventType || "event"} enquiry.`
+      });
+    }
+    toast("Lead added to pipeline");
   }
+
+  if (type === "followup") {
+    state.data.followups.unshift({ id, ...payload });
+    toast("Follow-up added");
+  }
+
   if (type === "event") {
     state.data.events.unshift({ id, ...payload, budget: Number(payload.budget || 0), guests: Number(payload.guests || 0) });
     toast("Event created");
   }
+
   if (type === "task") {
     state.data.tasks.unshift({ id, ...payload });
     toast("Task added");
   }
+
   if (type === "vendor") {
     state.data.vendors.unshift({ id, ...payload });
     toast("Vendor added");
   }
+
+  if (type === "quotation") {
+    const { lineItems, ...quote } = payload;
+    state.data.quotations.unshift({ id, ...quote, items: parseQuoteItems(lineItems) });
+    toast("Quotation created");
+  }
+
   if (type === "payment") {
     state.data.payments.unshift({ id, ...payload, amount: Number(payload.amount || 0) });
-    toast("Payment added");
+    toast("Payment entry added");
   }
 
   saveData();
@@ -490,125 +814,218 @@ function saveModalPayload(payload) {
 function renderAll() {
   renderDashboard();
   renderLeads();
+  renderFollowups();
   renderEvents();
   renderTasks();
   renderVendors();
+  renderQuotations();
   renderPayments();
   renderReports();
   renderSettings();
 }
 
-function filteredCollection(items, keys) {
-  if (!state.globalQuery) return items;
-  return items.filter((item) => keys.some((key) => String(item[key] || "").toLowerCase().includes(state.globalQuery)));
+function metricCard(label, value, note, icon = "↗") {
+  return `
+    <article class="metric-card">
+      <div class="metric-topline">
+        <span class="label">${escapeHTML(label)}</span>
+        <span class="metric-icon">${escapeHTML(icon)}</span>
+      </div>
+      <strong class="value">${escapeHTML(value)}</strong>
+      <p>${escapeHTML(note)}</p>
+    </article>
+  `;
 }
 
 function renderDashboard() {
-  const { leads, events, payments, tasks } = state.data;
-  const wonLeads = leads.filter((lead) => lead.status === "Won").length;
-  const paidRevenue = payments.filter((payment) => payment.status === "Paid" && !payment.type.toLowerCase().includes("vendor")).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const pendingAmount = payments.filter((payment) => payment.status !== "Paid").reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const pendingTasks = tasks.filter((task) => task.status !== "Completed").length;
+  const { leads, followups, events, tasks, payments, quotations } = state.data;
+  const newLeads = leads.filter((lead) => lead.status === "New").length;
+  const activeEvents = events.filter((event) => event.status !== "Completed").length;
+  const pendingFollowups = followups.filter((followup) => followup.status === "Pending").length;
+  const paid = payments.filter((payment) => payment.status === "Paid");
+  const pendingPayments = payments.filter((payment) => payment.status !== "Paid");
+  const paidAmount = sum(paid, "amount");
+  const pendingAmount = sum(pendingPayments, "amount");
+  const pipelineValue = sum(leads.filter((lead) => lead.status !== "Lost"), "budget");
+  const wonCount = leads.filter((lead) => lead.status === "Won").length;
+  const conversionRate = leads.length ? Math.round((wonCount / leads.length) * 100) : 0;
+  const completedTasks = tasks.filter((task) => task.status === "Completed").length;
+  const taskCompletion = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0;
+  const paymentHealth = paidAmount + pendingAmount ? Math.round((paidAmount / (paidAmount + pendingAmount)) * 100) : 0;
+  const health = Math.round((conversionRate * 0.35) + (taskCompletion * 0.35) + (paymentHealth * 0.30));
+  const upcomingEvents = events
+    .filter((event) => daysFromToday(event.date) >= 0)
+    .sort((a, b) => new Date(`${a.date}T00:00:00`) - new Date(`${b.date}T00:00:00`))
+    .slice(0, 4);
+  const nextFollowups = followups
+    .filter((followup) => followup.status === "Pending")
+    .sort((a, b) => new Date(`${a.date}T${a.time || "00:00"}`) - new Date(`${b.date}T${b.time || "00:00"}`))
+    .slice(0, 5);
 
   views.dashboard.innerHTML = `
+    <div class="dashboard-hero">
+      <section class="hero-panel">
+        <span class="soft-pill">Professional MVP workspace</span>
+        <h2>Lead pipeline, follow-ups, quotations, events, vendors, and payments in one place.</h2>
+        <p>Use this prototype to show event planners exactly how their WhatsApp, Excel, UPI screenshots, vendor calls, and client follow-ups can become one clean CRM.</p>
+        <div class="hero-actions">
+          <button class="primary-btn" onclick="openModal('lead')">+ Capture Lead</button>
+          <button class="secondary-btn" onclick="openModal('quotation')">Create Quotation</button>
+          <button class="secondary-btn" onclick="setView('followups')">Today’s Follow-ups</button>
+        </div>
+      </section>
+
+      <section class="health-panel card">
+        <div class="section-head">
+          <h2>Business Health</h2>
+          <span class="badge ${health >= 70 ? "won" : health >= 45 ? "negotiation" : "lost"}">${health >= 70 ? "Strong" : health >= 45 ? "Watch" : "Risk"}</span>
+        </div>
+        <div class="health-ring" style="--ring:${health}%">
+          <div>
+            <strong>${health}%</strong>
+            <span>Score</span>
+          </div>
+        </div>
+        <div class="health-list">
+          <div><span>Lead conversion</span><strong>${conversionRate}%</strong></div>
+          <div><span>Task completion</span><strong>${taskCompletion}%</strong></div>
+          <div><span>Collection ratio</span><strong>${paymentHealth}%</strong></div>
+        </div>
+      </section>
+    </div>
+
     <div class="grid-cards">
-      ${metricCard("Total Leads", leads.length, `${wonLeads} converted`)}
-      ${metricCard("Active Events", events.filter((event) => event.status !== "Completed").length, "Upcoming/planning")}
-      ${metricCard("Pending Tasks", pendingTasks, "Need attention")}
-      ${metricCard("Revenue Received", formatCurrency(paidRevenue), `${formatCurrency(pendingAmount)} pending`)}
+      ${metricCard("New Leads", String(newLeads), `${leads.length} total leads`, "◈")}
+      ${metricCard("Active Events", String(activeEvents), `${events.length} events created`, "□")}
+      ${metricCard("Pending Follow-ups", String(pendingFollowups), "Calls/reminders to complete", "◎")}
+      ${metricCard("Pipeline Value", formatCurrency(pipelineValue), "Open + won lead budgets", "₹")}
     </div>
 
     <div class="panel-grid">
-      <div class="card">
+      <section class="card">
         <div class="section-head">
           <h2>Lead Pipeline</h2>
-          <button class="ghost-btn" onclick="setView('leads')">View Leads</button>
+          <button class="mini-btn" onclick="setView('leads')">Open leads</button>
         </div>
-        <div class="kanban">
-          ${["New", "Contacted", "Quoted", "Won"].map((status) => kanbanColumn(status, leads.filter((lead) => lead.status === status))).join("")}
+        <div class="pipeline-grid">
+          ${leadStatuses.map((status) => renderPipelineStage(status)).join("")}
         </div>
-      </div>
+      </section>
 
-      <div class="card">
+      <section class="card">
         <div class="section-head">
-          <h2>Today Focus</h2>
+          <h2>Follow-up Queue</h2>
+          <button class="mini-btn" onclick="openModal('followup')">+ Add</button>
         </div>
-        <div class="list-stack">
-          ${upcomingFocusItems().join("") || `<div class="empty-state">No urgent items. Add leads or tasks to fill this list.</div>`}
+        <div class="activity-list">
+          ${nextFollowups.map((followup) => `
+            <div class="timeline-item">
+              <span class="timeline-dot"></span>
+              <div>
+                <strong>${escapeHTML(followup.leadName)}</strong>
+                <p>${escapeHTML(dueLabel(followup.date))} · ${escapeHTML(formatTime(followup.time))} · ${escapeHTML(followup.assignedTo || "Unassigned")}</p>
+              </div>
+            </div>
+          `).join("") || `<div class="empty-state">No pending follow-ups right now.</div>`}
         </div>
-      </div>
+      </section>
+    </div>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="section-head">
+          <h2>Upcoming Events</h2>
+          <button class="mini-btn" onclick="openModal('event')">+ Event</button>
+        </div>
+        <div class="activity-list">
+          ${upcomingEvents.map((event) => `
+            <div class="activity-item">
+              <span class="activity-dot"></span>
+              <div>
+                <strong>${escapeHTML(event.name)}</strong>
+                <p>${escapeHTML(formatDate(event.date))} · ${escapeHTML(event.venue || "Venue TBD")} · ${escapeHTML(event.manager || "No manager")}</p>
+              </div>
+            </div>
+          `).join("") || `<div class="empty-state">No upcoming events yet.</div>`}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Finance Snapshot</h2>
+          <button class="mini-btn" onclick="setView('payments')">Open payments</button>
+        </div>
+        <div class="chart-bars">
+          ${chartRow("Collected", paidAmount, Math.max(paidAmount, pendingAmount, 1))}
+          ${chartRow("Pending", pendingAmount, Math.max(paidAmount, pendingAmount, 1))}
+          ${chartRow("Quote Value", quotations.reduce((total, quote) => total + quoteTotal(quote), 0), Math.max(quotations.reduce((total, quote) => total + quoteTotal(quote), 0), paidAmount, pendingAmount, 1))}
+        </div>
+      </section>
     </div>
   `;
 }
 
-function metricCard(label, value, hint) {
+function renderPipelineStage(status) {
+  const stageLeads = state.data.leads.filter((lead) => lead.status === status);
+  const value = sum(stageLeads, "budget");
   return `
-    <div class="card metric-card">
-      <span>${label}</span>
-      <strong>${value}</strong>
-      <small>${hint}</small>
-    </div>
-  `;
-}
-
-function kanbanColumn(status, leads) {
-  return `
-    <div class="kanban-col">
-      <h3>${status} · ${leads.length}</h3>
-      ${leads.slice(0, 3).map((lead) => `
-        <div class="lead-card">
-          <strong>${lead.clientName}</strong>
-          <small>${lead.eventType} · ${lead.city}</small>
-          <small>${formatCurrency(lead.budget)} · ${formatDate(lead.eventDate)}</small>
+    <article class="kanban-card">
+      <h3>${escapeHTML(status)} <span>${stageLeads.length}</span></h3>
+      <span class="badge ${slug(status)}">${formatCurrency(value)}</span>
+      ${stageLeads.slice(0, 2).map((lead) => `
+        <div class="lead-mini">
+          <strong>${escapeHTML(lead.clientName)}</strong>
+          <p>${escapeHTML(lead.eventType)} · ${escapeHTML(formatCurrency(lead.budget))}</p>
         </div>
-      `).join("") || `<div class="empty-state">No ${status.toLowerCase()} leads</div>`}
+      `).join("")}
+    </article>
+  `;
+}
+
+function chartRow(label, value, max) {
+  const width = Math.max(4, Math.round((Number(value || 0) / Math.max(Number(max || 1), 1)) * 100));
+  return `
+    <div class="chart-row">
+      <span>${escapeHTML(label)}</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:${width}%"></div></div>
+      <strong>${escapeHTML(formatCurrency(value))}</strong>
     </div>
   `;
 }
 
-function upcomingFocusItems() {
-  const today = new Date().toISOString().slice(0, 10);
-  const leadItems = state.data.leads
-    .filter((lead) => lead.followUp && lead.status !== "Lost" && lead.status !== "Won")
-    .sort((a, b) => a.followUp.localeCompare(b.followUp))
-    .slice(0, 3)
-    .map((lead) => `
-      <div class="report-line">
-        <span class="badge ${lead.followUp <= today ? "overdue" : "new"}">${lead.followUp <= today ? "Due" : "Follow-up"}</span>
-        <strong>${lead.clientName}</strong>
-        <p class="muted">${lead.eventType} · ${formatDate(lead.followUp)}</p>
-      </div>
-    `);
-
-  const taskItems = state.data.tasks
-    .filter((task) => task.status !== "Completed")
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 2)
-    .map((task) => `
-      <div class="report-line">
-        <span class="badge ${slug(task.status)}">${task.status}</span>
-        <strong>${task.title}</strong>
-        <p class="muted">${task.eventName || "No event"} · ${formatDate(task.dueDate)}</p>
-      </div>
-    `);
-
-  return [...leadItems, ...taskItems];
+function getVisibleLeads() {
+  return state.data.leads.filter((lead) => {
+    const statusMatch = state.leadStatusFilter === "All" || lead.status === state.leadStatusFilter;
+    return statusMatch && matchesGlobal(lead, ["clientName", "phone", "email", "eventType", "city", "source", "assignedTo", "status", "notes"]);
+  });
 }
 
 function renderLeads() {
   const leads = getVisibleLeads();
+  const allStatuses = ["All", ...leadStatuses];
+
   views.leads.innerHTML = `
     <div class="toolbar">
-      <div class="toolbar-left">
-        <input id="leadSearch" placeholder="Search leads..." value="${state.leadQuery}" />
-        <select id="leadStatusFilter">
-          ${["All", ...leadStatuses].map((status) => `<option value="${status}" ${state.leadStatusFilter === status ? "selected" : ""}>${status}</option>`).join("")}
-        </select>
+      <div>
+        <strong>Lead Management</strong>
+        <p class="muted">Capture event enquiries, assign owners, update status, and never miss the next follow-up.</p>
       </div>
-      <div class="toolbar-right">
-        <button class="ghost-btn" id="exportLeadsBtn">Export CSV</button>
+      <div class="toolbar-actions">
+        <button class="secondary-btn" onclick="exportLeadsCSV()">Export CSV</button>
         <button class="primary-btn" onclick="openModal('lead')">+ Add Lead</button>
       </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group">
+        ${allStatuses.map((status) => `
+          <button class="filter-pill ${state.leadStatusFilter === status ? "active" : ""}" onclick="setLeadFilter('${escapeHTML(status)}')">${escapeHTML(status)}</button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="pipeline-grid" style="margin-bottom:16px;">
+      ${leadStatuses.map((status) => renderPipelineStage(status)).join("")}
     </div>
 
     ${leads.length ? `
@@ -618,114 +1035,177 @@ function renderLeads() {
             <tr>
               <th>Client</th>
               <th>Event</th>
-              <th>Date</th>
               <th>Budget</th>
+              <th>Source</th>
               <th>Status</th>
               <th>Follow-up</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            ${leads.map(renderLeadRow).join("")}
+            ${leads.map((lead) => `
+              <tr>
+                <td>
+                  <span class="table-title">${escapeHTML(lead.clientName)}</span>
+                  <span class="table-subtitle">${escapeHTML(lead.phone)} · ${escapeHTML(lead.city || "No city")}</span>
+                </td>
+                <td>
+                  ${escapeHTML(lead.eventType)}
+                  <span class="table-subtitle">${escapeHTML(formatDate(lead.eventDate))} · ${escapeHTML(lead.guests || 0)} guests</span>
+                </td>
+                <td>${escapeHTML(formatCurrency(lead.budget))}</td>
+                <td>${escapeHTML(lead.source || "—")}<span class="table-subtitle">Owner: ${escapeHTML(lead.assignedTo || "Unassigned")}</span></td>
+                <td>
+                  <select class="status-select" onchange="updateLeadStatus('${lead.id}', this.value)">
+                    ${leadStatuses.map((status) => `<option value="${escapeHTML(status)}" ${status === lead.status ? "selected" : ""}>${escapeHTML(status)}</option>`).join("")}
+                  </select>
+                </td>
+                <td>${escapeHTML(formatDate(lead.followUp))}<span class="table-subtitle">${escapeHTML(dueLabel(lead.followUp))}</span></td>
+                <td>
+                  <div class="actions-row">
+                    <a class="mini-btn" href="tel:${escapeHTML(lead.phone)}">Call</a>
+                    <a class="mini-btn" target="_blank" rel="noreferrer" href="${whatsappLink(lead.phone, lead.clientName)}">WhatsApp</a>
+                    <button class="mini-btn" onclick="deleteItem('leads', '${lead.id}')">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
           </tbody>
         </table>
       </div>
-    ` : `<div class="empty-state">No leads found. Add your first lead to start the pipeline.</div>`}
-  `;
-
-  document.getElementById("leadSearch").addEventListener("input", (event) => {
-    state.leadQuery = event.target.value.toLowerCase();
-    renderLeads();
-  });
-
-  document.getElementById("leadStatusFilter").addEventListener("change", (event) => {
-    state.leadStatusFilter = event.target.value;
-    renderLeads();
-  });
-
-  document.getElementById("exportLeadsBtn").addEventListener("click", exportLeadsCSV);
-}
-
-function getVisibleLeads() {
-  let leads = filteredCollection(state.data.leads, ["clientName", "phone", "eventType", "city", "source", "status", "notes"]);
-  if (state.leadStatusFilter !== "All") {
-    leads = leads.filter((lead) => lead.status === state.leadStatusFilter);
-  }
-  if (state.leadQuery) {
-    leads = leads.filter((lead) => [lead.clientName, lead.phone, lead.eventType, lead.city, lead.source, lead.notes]
-      .some((value) => String(value || "").toLowerCase().includes(state.leadQuery)));
-  }
-  return leads;
-}
-
-function renderLeadRow(lead) {
-  return `
-    <tr>
-      <td>
-        <strong>${lead.clientName}</strong><br />
-        <span class="muted">${lead.phone} · ${lead.source}</span>
-      </td>
-      <td>${lead.eventType}<br /><span class="muted">${lead.city} · ${lead.guests || 0} guests</span></td>
-      <td>${formatDate(lead.eventDate)}</td>
-      <td>${formatCurrency(lead.budget)}</td>
-      <td>
-        <select onchange="updateLeadStatus('${lead.id}', this.value)">
-          ${leadStatuses.map((status) => `<option value="${status}" ${lead.status === status ? "selected" : ""}>${status}</option>`).join("")}
-        </select>
-      </td>
-      <td>${formatDate(lead.followUp)}</td>
-      <td>
-        <div class="actions">
-          <a class="mini-btn" href="tel:${lead.phone}">Call</a>
-          <a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/91${lead.phone}?text=Hi%20${encodeURIComponent(lead.clientName)},%20regarding%20your%20${encodeURIComponent(lead.eventType)}%20event%20requirement.">WhatsApp</a>
-          <button class="mini-btn" onclick="deleteItem('leads', '${lead.id}')">Delete</button>
-        </div>
-      </td>
-    </tr>
+    ` : `<div class="empty-state">No leads match this view. Add a lead or clear your search/filter.</div>`}
   `;
 }
 
-function updateLeadStatus(id, status) {
-  const lead = state.data.leads.find((item) => item.id === id);
-  if (!lead) return;
-  lead.status = status;
-  saveData();
-  renderAll();
-  toast("Lead status updated");
+function renderFollowups() {
+  const followups = filteredCollection(state.data.followups, ["leadName", "phone", "assignedTo", "status", "notes"])
+    .sort((a, b) => new Date(`${a.date}T${a.time || "00:00"}`) - new Date(`${b.date}T${b.time || "00:00"}`));
+  const pending = followups.filter((followup) => followup.status === "Pending");
+  const missed = followups.filter((followup) => followup.status === "Missed");
+
+  views.followups.innerHTML = `
+    <div class="grid-cards" style="margin-bottom:16px;">
+      ${metricCard("Pending", String(pending.length), "Need action", "◎")}
+      ${metricCard("Done", String(followups.filter((item) => item.status === "Done").length), "Completed calls", "✓")}
+      ${metricCard("Missed", String(missed.length), "Reschedule quickly", "!")}
+      ${metricCard("Today", String(followups.filter((item) => dueLabel(item.date) === "Today").length), "Scheduled today", "⌁")}
+    </div>
+
+    <div class="toolbar">
+      <div>
+        <strong>Follow-up System</strong>
+        <p class="muted">Event companies lose clients when calls are forgotten. Keep every reminder assigned and tracked.</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('followup')">+ Add Follow-up</button>
+    </div>
+
+    ${followups.length ? `
+      <div class="followup-grid">
+        ${followups.map((followup) => `
+          <article class="followup-card">
+            <div class="card-title-row">
+              <div>
+                <h3>${escapeHTML(followup.leadName)}</h3>
+                <p>${escapeHTML(formatDate(followup.date))} · ${escapeHTML(formatTime(followup.time))} · ${escapeHTML(dueLabel(followup.date))}</p>
+              </div>
+              <span class="badge ${slug(followup.status)}">${escapeHTML(followup.status)}</span>
+            </div>
+            <p>${escapeHTML(followup.notes || "No notes added.")}</p>
+            <div class="meta-grid">
+              <div><span>Owner</span><strong>${escapeHTML(followup.assignedTo || "Unassigned")}</strong></div>
+              <div><span>Phone</span><strong>${escapeHTML(followup.phone || "—")}</strong></div>
+            </div>
+            <div class="actions-row">
+              <button class="mini-btn" onclick="updateFollowupStatus('${followup.id}', 'Done')">Mark Done</button>
+              <button class="mini-btn" onclick="updateFollowupStatus('${followup.id}', 'Missed')">Missed</button>
+              <a class="mini-btn" href="${whatsappLink(followup.phone, followup.leadName)}" target="_blank" rel="noreferrer">WhatsApp</a>
+              <button class="mini-btn" onclick="deleteItem('followups', '${followup.id}')">Delete</button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    ` : `<div class="empty-state">No follow-ups yet. Add reminders from leads or the follow-up button.</div>`}
+  `;
 }
 
 function renderEvents() {
   const events = filteredCollection(state.data.events, ["name", "clientName", "eventType", "venue", "city", "manager", "status"]);
+
   views.events.innerHTML = `
     <div class="toolbar">
-      <p class="muted">Track confirmed and planning events with manager, venue, budget, and guests.</p>
+      <div>
+        <strong>Event Management</strong>
+        <p class="muted">Create confirmed events and track venue, date, guest count, manager, and planning status.</p>
+      </div>
       <button class="primary-btn" onclick="openModal('event')">+ Create Event</button>
     </div>
-    <div class="grid-cards">
-      ${events.map((event) => `
-        <div class="card event-card">
-          <span class="badge ${slug(event.status)}">${event.status}</span>
-          <strong>${event.name}</strong>
-          <small>${event.eventType} · ${formatDate(event.date)}</small>
-          <small>${event.venue}, ${event.city}</small>
-          <small>${formatCurrency(event.budget)} · ${event.guests || 0} guests</small>
-          <small>Manager: ${event.manager || "Unassigned"}</small>
-          <div class="actions" style="margin-top: 12px;">
-            <button class="mini-btn" onclick="deleteItem('events', '${event.id}')">Delete</button>
-          </div>
-        </div>
-      `).join("") || `<div class="empty-state">No events yet. Convert a won lead into an event.</div>`}
-    </div>
+
+    ${events.length ? `
+      <div class="event-grid">
+        ${events.map((event) => {
+          const eventTasks = state.data.tasks.filter((task) => task.eventName === event.name);
+          const completed = eventTasks.filter((task) => task.status === "Completed").length;
+          const progress = eventTasks.length ? Math.round((completed / eventTasks.length) * 100) : event.status === "Completed" ? 100 : event.status === "Confirmed" ? 55 : 25;
+          return `
+            <article class="event-card">
+              <div class="card-title-row">
+                <div>
+                  <h3>${escapeHTML(event.name)}</h3>
+                  <p>${escapeHTML(event.clientName)} · ${escapeHTML(event.eventType)}</p>
+                </div>
+                <span class="badge ${slug(event.status)}">${escapeHTML(event.status)}</span>
+              </div>
+              <div class="meta-grid">
+                <div><span>Date</span><strong>${escapeHTML(formatDate(event.date))}</strong></div>
+                <div><span>Budget</span><strong>${escapeHTML(formatCurrency(event.budget))}</strong></div>
+                <div><span>Venue</span><strong>${escapeHTML(event.venue || "TBD")}</strong></div>
+                <div><span>Manager</span><strong>${escapeHTML(event.manager || "Unassigned")}</strong></div>
+              </div>
+              <div>
+                <div class="section-head" style="margin-bottom:8px;"><h2>Planning Progress</h2><span class="muted">${progress}%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+              </div>
+              <div class="actions-row">
+                <button class="mini-btn" onclick="openModal('task')">+ Task</button>
+                <button class="mini-btn" onclick="deleteItem('events', '${event.id}')">Delete</button>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    ` : `<div class="empty-state">No events yet. Convert won leads into events.</div>`}
   `;
 }
 
 function renderTasks() {
   const tasks = filteredCollection(state.data.tasks, ["title", "eventName", "assignedTo", "priority", "status", "notes"]);
+
   views.tasks.innerHTML = `
     <div class="toolbar">
-      <p class="muted">Use this to manage execution work after an event is confirmed.</p>
+      <div>
+        <strong>Task Management</strong>
+        <p class="muted">Assign event execution work like decorators, AV team, stage design, invitations, and vendor confirmations.</p>
+      </div>
       <button class="primary-btn" onclick="openModal('task')">+ Add Task</button>
     </div>
+
+    <div class="kanban-grid four" style="margin-bottom:16px;">
+      ${taskStatuses.map((status) => {
+        const column = tasks.filter((task) => task.status === status);
+        return `
+          <article class="kanban-card">
+            <h3>${escapeHTML(status)} <span>${column.length}</span></h3>
+            ${column.slice(0, 4).map((task) => `
+              <div class="task-mini">
+                <strong>${escapeHTML(task.title)}</strong>
+                <p>${escapeHTML(task.eventName || "No event")} · ${escapeHTML(dueLabel(task.dueDate))}</p>
+              </div>
+            `).join("") || `<p class="muted">No tasks.</p>`}
+          </article>
+        `;
+      }).join("")}
+    </div>
+
     ${tasks.length ? `
       <div class="table-wrap">
         <table>
@@ -743,12 +1223,16 @@ function renderTasks() {
           <tbody>
             ${tasks.map((task) => `
               <tr>
-                <td>${task.title}<br /><span class="muted">${task.notes || "—"}</span></td>
-                <td>${task.eventName || "—"}</td>
-                <td>${task.assignedTo || "—"}</td>
-                <td>${formatDate(task.dueDate)}</td>
-                <td>${task.priority}</td>
-                <td><span class="badge ${slug(task.status)}">${task.status}</span></td>
+                <td><span class="table-title">${escapeHTML(task.title)}</span><span class="table-subtitle">${escapeHTML(task.notes || "—")}</span></td>
+                <td>${escapeHTML(task.eventName || "—")}</td>
+                <td>${escapeHTML(task.assignedTo || "—")}</td>
+                <td>${escapeHTML(formatDate(task.dueDate))}<span class="table-subtitle">${escapeHTML(dueLabel(task.dueDate))}</span></td>
+                <td><span class="badge ${slug(task.priority)}">${escapeHTML(task.priority)}</span></td>
+                <td>
+                  <select class="status-select" onchange="updateTaskStatus('${task.id}', this.value)">
+                    ${taskStatuses.map((status) => `<option value="${escapeHTML(status)}" ${status === task.status ? "selected" : ""}>${escapeHTML(status)}</option>`).join("")}
+                  </select>
+                </td>
                 <td><button class="mini-btn" onclick="deleteItem('tasks', '${task.id}')">Delete</button></td>
               </tr>
             `).join("")}
@@ -761,60 +1245,125 @@ function renderTasks() {
 
 function renderVendors() {
   const vendors = filteredCollection(state.data.vendors, ["name", "category", "phone", "city", "rate", "rating", "notes"]);
+
   views.vendors.innerHTML = `
     <div class="toolbar">
-      <p class="muted">Store decorators, caterers, photographers, venues, DJs, and other event partners.</p>
+      <div>
+        <strong>Vendor Database</strong>
+        <p class="muted">Store decorators, caterers, photographers, venues, DJs, anchors, AV teams, and other event partners.</p>
+      </div>
       <button class="primary-btn" onclick="openModal('vendor')">+ Add Vendor</button>
     </div>
+
     ${vendors.length ? `
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Vendor</th>
-              <th>Category</th>
-              <th>City</th>
-              <th>Rate</th>
-              <th>Rating</th>
-              <th>Contact</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${vendors.map((vendor) => `
-              <tr>
-                <td>${vendor.name}<br /><span class="muted">${vendor.notes || "—"}</span></td>
-                <td>${vendor.category}</td>
-                <td>${vendor.city || "—"}</td>
-                <td>${vendor.rate || "—"}</td>
-                <td>${vendor.rating || "—"}</td>
-                <td><a class="mini-btn" href="tel:${vendor.phone}">Call</a></td>
-                <td><button class="mini-btn" onclick="deleteItem('vendors', '${vendor.id}')">Delete</button></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+      <div class="vendor-grid" style="margin-bottom:16px;">
+        ${vendors.map((vendor) => `
+          <article class="vendor-card">
+            <div class="card-title-row">
+              <div>
+                <h3>${escapeHTML(vendor.name)}</h3>
+                <p>${escapeHTML(vendor.category)} · ${escapeHTML(vendor.city || "Delhi NCR")}</p>
+              </div>
+              <span class="badge won">★ ${escapeHTML(vendor.rating || "—")}</span>
+            </div>
+            <div class="meta-grid">
+              <div><span>Rate</span><strong>${escapeHTML(vendor.rate || "Ask")}</strong></div>
+              <div><span>Phone</span><strong>${escapeHTML(vendor.phone || "—")}</strong></div>
+            </div>
+            <p>${escapeHTML(vendor.notes || "No notes added.")}</p>
+            <div class="actions-row">
+              <a class="mini-btn" href="tel:${escapeHTML(vendor.phone)}">Call</a>
+              <button class="mini-btn" onclick="deleteItem('vendors', '${vendor.id}')">Delete</button>
+            </div>
+          </article>
+        `).join("")}
       </div>
     ` : `<div class="empty-state">No vendors yet. Add preferred vendors here.</div>`}
   `;
 }
 
+function renderQuotations() {
+  const quotations = filteredCollection(state.data.quotations, ["quoteNo", "clientName", "eventName", "status", "notes"]);
+  const totalQuoteValue = quotations.reduce((total, quote) => total + quoteTotal(quote), 0);
+  const acceptedValue = quotations.filter((quote) => quote.status === "Accepted").reduce((total, quote) => total + quoteTotal(quote), 0);
+
+  views.quotations.innerHTML = `
+    <div class="grid-cards" style="margin-bottom:16px;">
+      ${metricCard("Total Quotes", String(quotations.length), "Created proposals", "₹")}
+      ${metricCard("Quote Value", formatCurrency(totalQuoteValue), "All quotation totals", "↗")}
+      ${metricCard("Accepted Value", formatCurrency(acceptedValue), "Won proposal amount", "✓")}
+      ${metricCard("Sent/Draft", String(quotations.filter((quote) => ["Sent", "Draft"].includes(quote.status)).length), "Needs follow-up", "◎")}
+    </div>
+
+    <div class="toolbar">
+      <div>
+        <strong>Quotation Builder</strong>
+        <p class="muted">Create polished package estimates for decor, catering, photography, sound, lights, and management fee.</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('quotation')">+ Create Quotation</button>
+    </div>
+
+    ${quotations.length ? `
+      <div class="quote-grid">
+        ${quotations.map((quote) => `
+          <article class="quote-card">
+            <div class="card-title-row">
+              <div>
+                <h3>${escapeHTML(quote.quoteNo || "Quotation")}</h3>
+                <p>${escapeHTML(quote.clientName)} · ${escapeHTML(quote.eventName || "Event")}</p>
+              </div>
+              <span class="badge ${slug(quote.status)}">${escapeHTML(quote.status)}</span>
+            </div>
+            <div class="meta-grid">
+              <div><span>Total</span><strong>${escapeHTML(formatCurrency(quoteTotal(quote)))}</strong></div>
+              <div><span>Valid Till</span><strong>${escapeHTML(formatDate(quote.validTill))}</strong></div>
+            </div>
+            <div class="list-stack">
+              ${(quote.items || []).map((item) => `
+                <div class="report-line">
+                  <span class="activity-dot"></span>
+                  <div><strong>${escapeHTML(item.name)}</strong><p>${escapeHTML(formatCurrency(item.amount))}</p></div>
+                </div>
+              `).join("")}
+            </div>
+            <p>${escapeHTML(quote.notes || "No quotation notes added.")}</p>
+            <div class="actions-row">
+              <button class="mini-btn" onclick="downloadQuotation('${quote.id}')">Download</button>
+              <button class="mini-btn" onclick="updateQuoteStatus('${quote.id}', 'Sent')">Mark Sent</button>
+              <button class="mini-btn" onclick="updateQuoteStatus('${quote.id}', 'Accepted')">Accept</button>
+              <button class="mini-btn" onclick="deleteItem('quotations', '${quote.id}')">Delete</button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    ` : `<div class="empty-state">No quotations yet. Create your first package quote.</div>`}
+  `;
+}
+
 function renderPayments() {
   const payments = filteredCollection(state.data.payments, ["clientName", "eventName", "type", "mode", "status", "notes"]);
-  const totalPaid = payments.filter((payment) => payment.status === "Paid").reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const totalPending = payments.filter((payment) => payment.status !== "Paid").reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const totalPaid = payments.filter((payment) => payment.status === "Paid").reduce((total, payment) => total + Number(payment.amount || 0), 0);
+  const totalPending = payments.filter((payment) => payment.status !== "Paid").reduce((total, payment) => total + Number(payment.amount || 0), 0);
 
   views.payments.innerHTML = `
-    <div class="grid-cards" style="margin-bottom: 16px;">
-      ${metricCard("Paid", formatCurrency(totalPaid), "Received/cleared")}
-      ${metricCard("Pending", formatCurrency(totalPending), "Unpaid + partial")}
-      ${metricCard("Payment Entries", payments.length, "Client + vendor")}
-      ${metricCard("Unpaid Entries", payments.filter((payment) => payment.status !== "Paid").length, "Follow-up needed")}
+    <div class="grid-cards" style="margin-bottom:16px;">
+      ${metricCard("Collected", formatCurrency(totalPaid), "Paid entries", "✓")}
+      ${metricCard("Pending", formatCurrency(totalPending), "Unpaid + partial", "◎")}
+      ${metricCard("Payment Entries", String(payments.length), "Client + vendor", "↗")}
+      ${metricCard("Unpaid Entries", String(payments.filter((payment) => payment.status !== "Paid").length), "Need follow-up", "!")}
     </div>
+
     <div class="toolbar">
-      <p class="muted">Track client advances, balances, vendor payments, and refunds.</p>
-      <button class="primary-btn" onclick="openModal('payment')">+ Add Payment</button>
+      <div>
+        <strong>Payment Tracking</strong>
+        <p class="muted">Track client advances, balances, vendor payments, refunds, modes, due dates, and pending amounts.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button class="secondary-btn" onclick="exportPaymentsCSV()">Export CSV</button>
+        <button class="primary-btn" onclick="openModal('payment')">+ Add Payment</button>
+      </div>
     </div>
+
     ${payments.length ? `
       <div class="table-wrap">
         <table>
@@ -833,13 +1382,17 @@ function renderPayments() {
           <tbody>
             ${payments.map((payment) => `
               <tr>
-                <td>${payment.clientName}</td>
-                <td>${payment.eventName || "—"}</td>
-                <td>${payment.type}</td>
-                <td>${formatCurrency(payment.amount)}</td>
-                <td>${payment.mode}</td>
-                <td>${formatDate(payment.dueDate)}</td>
-                <td><span class="badge ${slug(payment.status)}">${payment.status}</span></td>
+                <td><span class="table-title">${escapeHTML(payment.clientName)}</span><span class="table-subtitle">${escapeHTML(payment.notes || "—")}</span></td>
+                <td>${escapeHTML(payment.eventName || "—")}</td>
+                <td>${escapeHTML(payment.type)}</td>
+                <td>${escapeHTML(formatCurrency(payment.amount))}</td>
+                <td>${escapeHTML(payment.mode)}</td>
+                <td>${escapeHTML(formatDate(payment.dueDate))}<span class="table-subtitle">${escapeHTML(dueLabel(payment.dueDate))}</span></td>
+                <td>
+                  <select class="status-select" onchange="updatePaymentStatus('${payment.id}', this.value)">
+                    ${paymentStatuses.map((status) => `<option value="${escapeHTML(status)}" ${status === payment.status ? "selected" : ""}>${escapeHTML(status)}</option>`).join("")}
+                  </select>
+                </td>
                 <td><button class="mini-btn" onclick="deleteItem('payments', '${payment.id}')">Delete</button></td>
               </tr>
             `).join("")}
@@ -852,43 +1405,74 @@ function renderPayments() {
 
 function renderReports() {
   const leadsBySource = countBy(state.data.leads, "source");
-  const eventRevenue = state.data.events.reduce((sum, event) => sum + Number(event.budget || 0), 0);
-  const conversionRate = state.data.leads.length ? Math.round((state.data.leads.filter((lead) => lead.status === "Won").length / state.data.leads.length) * 100) : 0;
+  const leadsByType = countBy(state.data.leads, "eventType");
   const maxSourceCount = Math.max(1, ...Object.values(leadsBySource));
+  const maxTypeCount = Math.max(1, ...Object.values(leadsByType));
+  const eventValue = sum(state.data.events, "budget");
+  const conversionRate = state.data.leads.length ? Math.round((state.data.leads.filter((lead) => lead.status === "Won").length / state.data.leads.length) * 100) : 0;
+  const totalQuoteValue = state.data.quotations.reduce((total, quote) => total + quoteTotal(quote), 0);
 
   views.reports.innerHTML = `
-    <div class="grid-cards" style="margin-bottom: 16px;">
-      ${metricCard("Conversion Rate", `${conversionRate}%`, "Won leads / total leads")}
-      ${metricCard("Estimated Event Value", formatCurrency(eventRevenue), "Budget across events")}
-      ${metricCard("Vendors", state.data.vendors.length, "Saved partners")}
-      ${metricCard("Tasks Completed", state.data.tasks.filter((task) => task.status === "Completed").length, "Execution progress")}
+    <div class="grid-cards" style="margin-bottom:16px;">
+      ${metricCard("Conversion Rate", `${conversionRate}%`, "Won leads / total leads", "◈")}
+      ${metricCard("Event Value", formatCurrency(eventValue), "Budget across events", "₹")}
+      ${metricCard("Quote Value", formatCurrency(totalQuoteValue), "Active proposal value", "↗")}
+      ${metricCard("Tasks Completed", String(state.data.tasks.filter((task) => task.status === "Completed").length), "Execution progress", "✓")}
     </div>
 
     <div class="panel-grid">
-      <div class="card">
+      <section class="card">
         <div class="section-head">
           <h2>Leads by Source</h2>
         </div>
         <div class="chart-bars">
           ${Object.entries(leadsBySource).map(([source, count]) => `
             <div class="chart-row">
-              <span>${source}</span>
-              <div class="bar-bg"><div class="bar-fill" style="width: ${(count / maxSourceCount) * 100}%"></div></div>
+              <span>${escapeHTML(source)}</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(8, (count / maxSourceCount) * 100)}%"></div></div>
               <strong>${count}</strong>
             </div>
           `).join("") || `<div class="empty-state">No lead sources yet.</div>`}
         </div>
-      </div>
-      <div class="card">
+      </section>
+
+      <section class="card">
         <div class="section-head">
-          <h2>Simple SaaS Notes</h2>
+          <h2>Event Type Demand</h2>
         </div>
+        <div class="chart-bars">
+          ${Object.entries(leadsByType).map(([type, count]) => `
+            <div class="chart-row">
+              <span>${escapeHTML(type)}</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${Math.max(8, (count / maxTypeCount) * 100)}%"></div></div>
+              <strong>${count}</strong>
+            </div>
+          `).join("") || `<div class="empty-state">No event type data yet.</div>`}
+        </div>
+      </section>
+    </div>
+
+    <div class="panel-grid">
+      <section class="card">
+        <div class="section-head"><h2>Owner Notes</h2></div>
         <div class="list-stack">
-          <div class="report-line"><strong>Prototype</strong><p class="muted">Static frontend, data stored in localStorage.</p></div>
-          <div class="report-line"><strong>Next upgrade</strong><p class="muted">Add backend, database, real auth, and role access.</p></div>
-          <div class="report-line"><strong>Validation</strong><p class="muted">Show this to event planners and ask what they still manage on WhatsApp/Excel.</p></div>
+          <div class="report-line"><span class="activity-dot"></span><div><strong>Best first sale angle</strong><p>Show how follow-up reminders and lead status reduce lost enquiries from Instagram, WhatsApp, and referrals.</p></div></div>
+          <div class="report-line"><span class="activity-dot"></span><div><strong>Next backend upgrade</strong><p>Add real users, roles, database, quotation PDF, WhatsApp API, and automated reminders.</p></div></div>
+          <div class="report-line"><span class="activity-dot"></span><div><strong>Ideal customer</strong><p>Small wedding planners, decorators, banquet teams, and corporate event agencies in Delhi NCR.</p></div></div>
         </div>
-      </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Recent Activity</h2></div>
+        <div class="activity-list">
+          ${state.data.leads.slice(0, 4).map((lead) => `
+            <div class="activity-item">
+              <span class="activity-dot"></span>
+              <div><strong>${escapeHTML(lead.clientName)}</strong><p>${escapeHTML(lead.status)} · ${escapeHTML(lead.eventType)} · ${escapeHTML(formatCurrency(lead.budget))}</p></div>
+            </div>
+          `).join("")}
+        </div>
+      </section>
     </div>
   `;
 }
@@ -896,39 +1480,85 @@ function renderReports() {
 function renderSettings() {
   views.settings.innerHTML = `
     <div class="settings-grid">
-      <div class="card">
+      <section class="card">
         <h2>Prototype Settings</h2>
-        <p class="muted">This version is designed for GitHub + Vercel/Cloudflare Pages. It has no backend and stores demo data inside the browser.</p>
+        <p class="muted">This version is a professional static frontend. It runs in Chrome and can be pushed directly to GitHub, Vercel, Netlify, or Cloudflare Pages.</p>
         <div class="actions">
-          <button class="ghost-btn" onclick="resetDemoData()">Reset Demo Data</button>
+          <button class="secondary-btn" onclick="resetDemoData()">Reset Demo Data</button>
           <button class="danger-btn" onclick="clearAllData()">Clear All Data</button>
         </div>
-      </div>
-      <div class="card">
+      </section>
+
+      <section class="card">
         <h2>Deployment Settings</h2>
-        <p class="muted">For static deploy, use these settings:</p>
-        <pre class="code-block">Framework: Other / None
+        <p class="muted">Use these settings for static hosting:</p>
+        <pre class="code-block">Framework preset: Other / None
 Build command: none
-Output directory: .</pre>
-      </div>
-      <div class="card">
-        <h2>What is working</h2>
-        <p class="muted">Login screen, dashboard, add lead, lead status update, search/filter, events, tasks, vendors, payments, reports, CSV export.</p>
-      </div>
-      <div class="card">
-        <h2>What is not production-ready</h2>
-        <p class="muted">Real authentication, cloud database, backups, staff roles, payment gateway, WhatsApp API, PDF invoices, and security.</p>
-      </div>
+Output directory: .
+Install command: npm install</pre>
+      </section>
+
+      <section class="card">
+        <h2>What Works</h2>
+        <p class="muted">Demo login, dashboard, lead pipeline, follow-ups, events, tasks, vendor CRM, quotation builder, payment tracker, reports, global search, CSV exports, and browser data persistence.</p>
+      </section>
+
+      <section class="card">
+        <h2>Not Production Ready Yet</h2>
+        <p class="muted">Real authentication, cloud database, staff roles, backups, permissions, quotation PDF, WhatsApp API, payment gateway, and server-side security are still backend upgrades.</p>
+      </section>
     </div>
   `;
 }
 
-function countBy(items, key) {
-  return items.reduce((acc, item) => {
-    const value = item[key] || "Unknown";
-    acc[value] = (acc[value] || 0) + 1;
-    return acc;
-  }, {});
+function setLeadFilter(status) {
+  state.leadStatusFilter = status;
+  renderLeads();
+}
+
+function updateLeadStatus(id, status) {
+  const lead = state.data.leads.find((item) => item.id === id);
+  if (!lead) return;
+  lead.status = status;
+  saveData();
+  renderAll();
+  toast(`Lead marked ${status}`);
+}
+
+function updateFollowupStatus(id, status) {
+  const followup = state.data.followups.find((item) => item.id === id);
+  if (!followup) return;
+  followup.status = status;
+  saveData();
+  renderAll();
+  toast(`Follow-up marked ${status}`);
+}
+
+function updateTaskStatus(id, status) {
+  const task = state.data.tasks.find((item) => item.id === id);
+  if (!task) return;
+  task.status = status;
+  saveData();
+  renderAll();
+  toast(`Task marked ${status}`);
+}
+
+function updatePaymentStatus(id, status) {
+  const payment = state.data.payments.find((item) => item.id === id);
+  if (!payment) return;
+  payment.status = status;
+  saveData();
+  renderAll();
+  toast(`Payment marked ${status}`);
+}
+
+function updateQuoteStatus(id, status) {
+  const quote = state.data.quotations.find((item) => item.id === id);
+  if (!quote) return;
+  quote.status = status;
+  saveData();
+  renderAll();
+  toast(`Quotation marked ${status}`);
 }
 
 function deleteItem(collection, id) {
@@ -939,38 +1569,23 @@ function deleteItem(collection, id) {
 }
 
 function resetDemoData() {
-  state.data = structuredClone(seedData);
+  state.data = clone(seedData);
   saveData();
   renderAll();
   toast("Demo data reset");
 }
 
 function clearAllData() {
-  state.data = { leads: [], events: [], tasks: [], vendors: [], payments: [] };
+  state.data = { leads: [], followups: [], events: [], tasks: [], vendors: [], quotations: [], payments: [] };
   saveData();
   renderAll();
   toast("All CRM data cleared");
 }
 
-function exportLeadsCSV() {
-  const rows = getVisibleLeads();
-  const headers = ["Client", "Phone", "Event Type", "Event Date", "City", "Budget", "Guests", "Source", "Status", "Follow Up", "Notes"];
+function csvDownload(filename, headers, rows) {
   const csvRows = [headers.join(",")];
-
-  rows.forEach((lead) => {
-    const values = [
-      lead.clientName,
-      lead.phone,
-      lead.eventType,
-      lead.eventDate,
-      lead.city,
-      lead.budget,
-      lead.guests,
-      lead.source,
-      lead.status,
-      lead.followUp,
-      lead.notes
-    ].map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`);
+  rows.forEach((row) => {
+    const values = row.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`);
     csvRows.push(values.join(","));
   });
 
@@ -978,17 +1593,69 @@ function exportLeadsCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "eventflow-leads.csv";
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function exportLeadsCSV() {
+  const headers = ["Client", "Phone", "Email", "Event Type", "Event Date", "City", "Budget", "Guests", "Source", "Assigned", "Status", "Follow Up", "Notes"];
+  const rows = getVisibleLeads().map((lead) => [
+    lead.clientName,
+    lead.phone,
+    lead.email,
+    lead.eventType,
+    lead.eventDate,
+    lead.city,
+    lead.budget,
+    lead.guests,
+    lead.source,
+    lead.assignedTo,
+    lead.status,
+    lead.followUp,
+    lead.notes
+  ]);
+  csvDownload("eventflow-leads.csv", headers, rows);
   toast("Leads exported");
+}
+
+function exportPaymentsCSV() {
+  const headers = ["Client", "Event", "Type", "Amount", "Mode", "Due Date", "Status", "Notes"];
+  const rows = state.data.payments.map((payment) => [payment.clientName, payment.eventName, payment.type, payment.amount, payment.mode, payment.dueDate, payment.status, payment.notes]);
+  csvDownload("eventflow-payments.csv", headers, rows);
+  toast("Payments exported");
+}
+
+function downloadQuotation(id) {
+  const quote = state.data.quotations.find((item) => item.id === id);
+  if (!quote) return;
+
+  const itemLines = (quote.items || []).map((item) => `- ${item.name}: ${formatCurrency(item.amount)}`).join("\n");
+  const content = `EventFlow CRM Quotation\n\nQuote No: ${quote.quoteNo}\nClient: ${quote.clientName}\nEvent: ${quote.eventName || "—"}\nDate: ${formatDate(quote.date)}\nValid Till: ${formatDate(quote.validTill)}\nStatus: ${quote.status}\n\nItems:\n${itemLines}\n\nTotal: ${formatCurrency(quoteTotal(quote))}\n\nNotes:\n${quote.notes || "—"}\n`;
+
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${slug(quote.quoteNo || "eventflow-quotation")}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("Quotation downloaded");
 }
 
 window.setView = setView;
 window.openModal = openModal;
+window.setLeadFilter = setLeadFilter;
 window.updateLeadStatus = updateLeadStatus;
+window.updateFollowupStatus = updateFollowupStatus;
+window.updateTaskStatus = updateTaskStatus;
+window.updatePaymentStatus = updatePaymentStatus;
+window.updateQuoteStatus = updateQuoteStatus;
 window.deleteItem = deleteItem;
 window.resetDemoData = resetDemoData;
 window.clearAllData = clearAllData;
+window.exportLeadsCSV = exportLeadsCSV;
+window.exportPaymentsCSV = exportPaymentsCSV;
+window.downloadQuotation = downloadQuotation;
 
 init();

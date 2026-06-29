@@ -1,8 +1,8 @@
 {
-  "name": "eventflow-crm-static",
-  "version": "1.0.0",
+  "name": "eventflow-crm-professional-static",
+  "version": "2.0.0",
   "private": true,
-  "description": "Static Event Management CRM prototype deployable on Vercel or Cloudflare Pages.",
+  "description": "Professional static EventFlow CRM prototype for event management companies, deployable on Vercel or Cloudflare Pages.",
   "scripts": {
     "start": "npx serve .",
     "dev": "npx serve ."
@@ -10,6 +10,8 @@
   "keywords": [
     "crm",
     "event-management",
+    "event-planner",
+    "lead-management",
     "static-site",
     "vercel",
     "cloudflare-pages"

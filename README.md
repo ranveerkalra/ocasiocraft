@@ -1,61 +1,57 @@
-# EventFlow CRM — Static Prototype
+# EventFlow CRM — Professional Static Prototype
 
-A clean CRM prototype for an event management company. It runs fully in the browser and can be deployed directly to **Vercel** or **Cloudflare Pages**.
+A polished CRM prototype for an event management company. It runs fully in the browser and is ready to upload to GitHub and deploy on Vercel, Netlify, or Cloudflare Pages.
 
-## Features
+## What is included
 
-- Demo login screen
-- Dashboard metrics
-- Lead pipeline
-- Add/view/search/filter leads
-- Change lead status
-- Follow-up dates
-- Events board
-- Tasks list
-- Vendor database
-- Payment tracker
-- Reports view
-- CSV export for leads
-- Data saved in browser `localStorage`
+- Professional login / demo access screen
+- Owner dashboard with business health, metrics, pipeline, follow-ups, upcoming events, and finance snapshot
+- Lead management with pipeline stages, filters, status updates, CSV export, call links, and WhatsApp links
+- Follow-up system with assigned reminders, due labels, status controls, and WhatsApp action
+- Event management board with progress indicators
+- Task management with kanban-style status columns
+- Vendor database for decorators, caterers, photographers, DJs, AV, venues, and other partners
+- Quotation builder with line items, totals, status updates, and downloadable quotation text file
+- Payment tracker with pending/paid summaries and CSV export
+- Reports view with lead source and event type insights
+- Settings page for reset/clear data and deployment instructions
+- Browser persistence using `localStorage`
 
 ## Important
 
 This is a **frontend prototype**, not a production CRM.
 
-It does **not** have:
+It does not have real backend security yet. Before selling it as a real SaaS, add:
 
-- Real backend
 - Real authentication
-- Cloud database
-- Staff roles
-- Server-side security
-- Payment gateway
-- WhatsApp Business API
+- Database such as PostgreSQL / Supabase
+- User roles and permissions
+- Server-side validation
+- Backups
+- PDF quotation/invoice generation
+- WhatsApp Business API integration
+- Payment gateway integration
 
-Use this version to validate the idea with event planners before building the backend.
-
-## Folder Structure
+## Folder structure
 
 ```txt
 eventflow-crm-static/
 ├── index.html
 ├── styles.css
 ├── app.js
+├── README.md
 ├── package.json
 ├── .gitignore
-├── _headers
-└── README.md
+└── _headers
 ```
 
-## Run Locally
+## Run locally
 
-Option 1: Open directly
+### Option 1: Open directly
 
-```txt
-Open index.html in Chrome
-```
+Open `index.html` in Chrome.
 
-Option 2: Use a local server
+### Option 2: Run a local server
 
 ```bash
 npm install
@@ -69,7 +65,7 @@ Then open the local URL shown in the terminal.
 ```bash
 git init
 git add .
-git commit -m "Initial EventFlow CRM prototype"
+git commit -m "Professional EventFlow CRM prototype"
 git branch -M main
 git remote add origin YOUR_GITHUB_REPOSITORY_URL
 git push -u origin main
@@ -77,60 +73,30 @@ git push -u origin main
 
 ## Deploy on Vercel
 
-Recommended settings:
+Use these settings:
 
 ```txt
-Framework Preset: Other
-Build Command: leave blank
-Output Directory: .
-Install Command: leave blank
+Framework preset: Other
+Build command: none
+Output directory: .
+Install command: npm install
 ```
-
-Steps:
-
-1. Go to Vercel.
-2. Click New Project.
-3. Import your GitHub repository.
-4. Use the settings above.
-5. Click Deploy.
 
 ## Deploy on Cloudflare Pages
 
-Recommended settings:
+Use these settings:
 
 ```txt
-Framework Preset: None
-Build Command: leave blank
-Build Output Directory: .
-Root Directory: /
-Production Branch: main
+Framework preset: None
+Build command: none
+Build output directory: .
+Root directory: /
 ```
 
-Steps:
+## Demo login
 
-1. Go to Cloudflare Dashboard.
-2. Go to Workers & Pages.
-3. Create application > Pages > Connect to Git.
-4. Select your GitHub repository.
-5. Use the settings above.
-6. Click Save and Deploy.
+Use any email and password, or click **Use demo workspace**.
 
-## Next Development Roadmap
+## Data note
 
-### Version 2
-
-- Edit lead details
-- Follow-up reminders
-- Convert won lead into event
-- Quotation builder
-- Better mobile view
-
-### Version 3
-
-- Flask/Node backend
-- PostgreSQL database
-- Real login
-- Admin/sales/event manager roles
-- PDF quotation and invoice generation
-- WhatsApp integration
-- Deployment with backend hosting
+All demo data is stored in the browser. Clearing browser storage or clicking **Clear All Data** in Settings will remove it.
